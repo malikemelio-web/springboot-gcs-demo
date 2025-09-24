@@ -6,10 +6,7 @@ import com.app.exception.FileWriteException;
 import com.app.exception.GCPFileUploadException;
 import com.app.exception.InvalidFileTypeException;
 import com.google.auth.oauth2.GoogleCredentials;
-import com.google.cloud.storage.Blob;
-import com.google.cloud.storage.Bucket;
-import com.google.cloud.storage.Storage;
-import com.google.cloud.storage.StorageOptions;
+import com.google.cloud.storage.*;
 import net.bytebuddy.utility.RandomString;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -50,10 +47,15 @@ public class DataBucketUtil {
             InputStream inputStream = new ClassPathResource(gcpConfigFile).getInputStream();
 
             StorageOptions options = StorageOptions.newBuilder().setProjectId(gcpProjectId)
-                    .setCredentials(GoogleCredentials.fromStream(inputStream)).build();
+                    .setHost("http://localhost:4443")
+                    .build();
+                   // .setCredentials(GoogleCredentials.fromStream(inputStream)).build();
 
             Storage storage = options.getService();
             Bucket bucket = storage.get(gcpBucketId,Storage.BucketGetOption.fields());
+            if(bucket == null) {
+                bucket = storage.create(BucketInfo.of(gcpBucketId));
+            }
 
             RandomString id = new RandomString(6, ThreadLocalRandom.current());
             Blob blob = bucket.create(gcpDirectoryName + "/" + fileName + "-" + id.nextString() + checkFileExtension(fileName), fileData, contentType);

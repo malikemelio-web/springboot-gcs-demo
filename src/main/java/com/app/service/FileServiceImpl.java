@@ -6,13 +6,13 @@ import com.app.exception.BadRequestException;
 import com.app.exception.GCPFileUploadException;
 import com.app.repository.FileRepository;
 import com.app.util.DataBucketUtil;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.transaction.Transactional;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
